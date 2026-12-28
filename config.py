@@ -1,0 +1,23 @@
+# Model — ~2.49M parametre
+EMB_DIM = 112
+HIDDEN_DIM = 432
+NUM_LAYERS = 2
+
+# Eğitim
+SEQ_LEN = 40
+BATCH_SIZE = 32
+LR = 1.5e-3
+EPOCHS = 50
+CLIP = 1.0
+
+# Üretim
+TEMPERATURE = 0.4
+TOP_K = 5
+REPETITION_PENALTY = 1.2
+MAX_GEN_LEN = 60
+
+# Veri
+WIKI_LANG = "tr"
+WIKI_COUNT = 500
+DATA_DIR = "data"
+MIN_CHAR_FREQ = 3
