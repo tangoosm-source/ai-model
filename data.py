@@ -20,6 +20,19 @@ DEFAULT_DIALOGUES = {
     "nerelisin": "Bilgisayarımda yaşıyorum.",
     "ne yapabilirsin": "Sohbet edebilirim.",
     "yardım": "Sana yardımcı olmaya çalışırım.",
+    "kimsin": "Ben bir yapay zekayım.",
+    "ne haber": "İyidir, senden?",
+    "hava nasıl": "Pencereden bakamıyorum.",
+    "saat kaç": "Saati bilmiyorum.",
+    "seni seviyorum": "Ben de seni!",
+    "üzgünüm": "Sorun değil.",
+    "iyi": "Harika!",
+    "kötü": "Üzüldüm.",
+    "anladım": "Tamam.",
+    "evet": "Anladım.",
+    "hayır": "Tamam.",
+    "tamam": "Tamam!",
+    "peki": "Tamam.",
 }
 
 
@@ -42,7 +55,11 @@ def save_user_dialogues(d):
 
 
 def fetch_wiki(count):
-    import wikipedia
+    try:
+        import wikipedia
+    except ImportError:
+        print("[wiki] wikipedia paketi yok")
+        return []
     wikipedia.set_lang("tr")
     try:
         titles = wikipedia.random(count)
@@ -52,9 +69,9 @@ def fetch_wiki(count):
     texts = []
     for i, t in enumerate(titles):
         try:
-            page = wikipedia.page(t, auto_suggest=False)
-            texts.append(page.summary)
-            print(f"  [{i+1}/{count}] {t}")
+            texts.append(wikipedia.page(t, auto_suggest=False).summary)
+            if (i + 1) % 50 == 0:
+                print(f"  [{i+1}/{count}] {t}")
         except Exception:
             continue
     return texts
@@ -63,26 +80,42 @@ def fetch_wiki(count):
 def build_corpus():
     parts = []
     wiki_path = os.path.join(DATA_DIR, "wiki.txt")
+
     if os.path.exists(wiki_path):
         with open(wiki_path, encoding="utf-8") as f:
-            parts.append(f.read())
+            wiki = f.read()
+        print(f"[veri] wiki.txt: {len(wiki):,} karakter")
     else:
-        print("[veri] Wikipedia'dan Türkçe makale çekiliyor...")
+        print("[veri] Wikipedia çekiliyor...")
         texts = fetch_wiki(WIKI_COUNT)
-        joined = "\n\n".join(texts)
+        wiki = "\n\n".join(texts)
         os.makedirs(DATA_DIR, exist_ok=True)
         with open(wiki_path, "w", encoding="utf-8") as f:
-            f.write(joined)
-        parts.append(joined)
+            f.write(wiki)
+        print(f"[veri] wiki.txt yazıldı: {len(wiki):,}")
+    parts.append(wiki)
 
+    # Kendi sözlerin (varsa, 20x tekrarlı)
+    kendi_path = os.path.join(DATA_DIR, "kendi_sozlerim.txt")
+    if os.path.exists(kendi_path):
+        with open(kendi_path, encoding="utf-8") as f:
+            kendi = f.read()
+        if kendi.strip():
+            parts.append(kendi * 20)
+            print(f"[veri] kendi sözlerim: {len(kendi):,} × 20")
+
+    # Diyaloglar (50x tekrarlı → model kalıbı öğrensin)
     dialogues = load_user_dialogues()
-    # Diyalogları 5 kez tekrarla → model "Soru:/Cevap:" yapısını daha iyi öğrenir
-    dia_lines = []
-    for _ in range(5):
+    dia = []
+    for _ in range(50):
         for s, c in dialogues.items():
-            dia_lines.append(f"Soru: {s}\nCevap: {c}\n")
-    parts.append("\n".join(dia_lines))
-    return "\n".join(parts)
+            dia.append(f"Soru: {s}\nCevap: {c}\n")
+    parts.append("\n".join(dia))
+    print(f"[veri] diyalog: {len(dialogues)} × 50")
+
+    result = "\n".join(parts)
+    print(f"[veri] toplam: {len(result):,} karakter")
+    return result
 
 
 class CharVocab:
@@ -92,7 +125,7 @@ class CharVocab:
         self.chars = chars
         self.stoi = {ch: i + 1 for i, ch in enumerate(chars)}
         self.itos = {i + 1: ch for i, ch in enumerate(chars)}
-        self.itos[0] = ""   # bilinmeyen/atla
+        self.itos[0] = ""
         self.size = len(chars) + 1
 
     def encode(self, s):

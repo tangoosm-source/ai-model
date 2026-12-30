@@ -1,9 +1,10 @@
-# Model çıktıları — CI üretir, repoya girmez
+# Model çıktıları — CI/Colab üretir
 data/model.pt
+data/checkpoints/
 data/vocab.pkl
 data/wiki_old.txt
+*.log
 
 # Python
 __pycache__/
 *.pyc
-*.log

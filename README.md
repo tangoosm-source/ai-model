@@ -1,32 +1,15 @@
-# 200.000 Parametreli Karakter LSTM'i
+# 1B Parametreli Karakter LSTM
 
-## Kurulum
-    pip install -r requirements.txt
+## Colab'da Eğitim
 
-## İlk eğitim
-    python train.py
-İlk çalıştırmada 200 Türkçe Wikipedia makalesi çeker,
-data/wiki.txt olarak kaydeder, sonra ~200.000 parametreli
-LSTM'i eğitir. Sonuç: data/model.pt
+1. Runtime → Change runtime type → T4 GPU
+2. Aşağıdaki hücreleri sırayla çalıştır:
 
-## Sohbet
-    python main.py
+```python
+from google.colab import drive
+drive.mount('/content/drive')
 
-## Komutlar
-- çıkış / exit / q                 → kapat
-- durum                            → vocab + parametre sayısı
-- öğret <soru> -> <cevap>          → data/user.json'a ekler
-- (sonra python train.py çalıştır) → model güncellenir
-
-## Nasıl çalışır
-1. Karakter seviyeli LSTM: her karakter için sonraki karakteri tahmin eder.
-2. Eğitim verisi "Soru: X\nCevap: Y" formatını da içerir → model bu
-   kalıbı taklit ederek cevap üretmeyi öğrenir.
-3. Üretim: prompt verilir, sıcaklık + top-k örneklemeyle devam ettirilir,
-   "Cevap:" sonrası kesilir.
-
-## Sınırlamalar
-- 200.000 parametre çok küçük (GPT-2: 124M). Model kısa ve basit
-  cevaplar üretir; uzun diyalogları anlamaz.
-- Yeni bilgi eklemek için yeniden eğitim gerekir (online learning yok).
-- Eğitim verisi ne kadar iyiyse cevap o kadar iyi.
+!git clone https://github.com/tangoosm-source/ai-model.git
+%cd ai-model
+!pip install wikipedia transformers -q
+!python train.py
