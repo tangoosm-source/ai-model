@@ -1,19 +1,19 @@
-# Model — ~1.04B parametre
-EMB_DIM = 512
-HIDDEN_DIM = 9216
+# Model — ~251M parametre
+EMB_DIM = 400
+HIDDEN_DIM = 4500
 NUM_LAYERS = 2
 
-# Eğitim — T4 16GB için optimize
+# Eğitim — T4 16GB için rahat
 SEQ_LEN = 40
-BATCH_SIZE = 1
-ACCUM_STEPS = 32      # efektif batch = 32
+BATCH_SIZE = 4        # 1B'de 1'di, 250M'de 4 rahat
+ACCUM_STEPS = 8       # efektif batch = 32
 LR = 1e-3
-EPOCHS = 5
+EPOCHS = 20           # 5→20, artık sığar
 CLIP = 1.0
 
 # Üretim
-TEMPERATURE = 0.6
-TOP_K = 10
+TEMPERATURE = 0.5     # 0.6'dan düştü — daha kararlı
+TOP_K = 8
 REPETITION_PENALTY = 1.2
 MAX_GEN_LEN = 80
 
